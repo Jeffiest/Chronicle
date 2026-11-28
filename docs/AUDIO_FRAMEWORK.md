@@ -2,10 +2,9 @@
 
 Dark Cloud's sound ships in Sony's formats: HD and BD banks, SQ sequences, inside `.snd` packs and,
 for the title and the opening, inside the `.pak` packs that hold their pictures and models too.
-`dcdata extract` converts it into ChronicleTwo's open formats (its `docs/PORT_AUDIO_FORMAT.md`)
+The launcher's setup converts it into ChronicleTwo's open formats (its `docs/PORT_AUDIO_FORMAT.md`)
 beside the originals, so that the sound can be read and replaced with ordinary tools;
-`dcdata publish-sound <data>` does it alone on an extracted data folder, and a rerun rewrites the
-same files.
+`noktus-convert sound <data>` does it alone on a data folder.
 
 ## How the game plays it
 
@@ -14,7 +13,7 @@ finds the pack's document beside it, builds each bank from its `bank.json` and W
 sequence from its JSON through Kazarov's loaders, and takes the list's `.cfg` settings and the two
 volume tables from their documents (`port/src/sound/published.cpp`). A pack without a document, a
 list or member the document lacks, or a file that cannot be read plays the pack's own, as data
-extracted without `dcdata` does, since nothing was published in it.
+with no sound published in it does.
 
 Every published file is looked for in the active datapacks first, the highest priority's first, then
 in the data (docs/ITEM_FRAMEWORK.md, "Datapacks"), so a pack can replace a pack's document, a bank,

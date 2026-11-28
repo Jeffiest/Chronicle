@@ -14,7 +14,7 @@
 #include "noktus/synth.hpp"
 
 /**
- * The sound dcdata publishes beside the disc's packs (docs/AUDIO_FRAMEWORK.md), which the game plays in
+ * The sound the setup publishes beside the disc's packs (docs/AUDIO_FRAMEWORK.md), which the game plays in
  * place of the packs' own banks and sequences. Every file is looked for in the active datapacks first,
  * then in the game's data, so a pack can replace a bank, a sequence or a single sample.
  */

@@ -76,9 +76,8 @@ hold every row of its table and every field of each row. `model` is the name of 
 files (lower-case letters, digits and underscores), or `null` for none.
 
 The vanilla documents are tracked in `port/gameplay/items/`, as Dark Cloud 2's gameplay documents
-are. The build checks them and seals them into Kazarov's gameplay seed (`assets/data.zip` beside
-`dcdata`, with each document's digest), and `dcdata extract`, or `dcdata publish-gameplay <data>` on
-data extracted before, writes them into the data under `gameplay/`. They hold the tables as compiled
+are. The build copies them to `assets/gameplay` beside the game, and the launcher's setup
+(`noktus-convert gameplay`) writes them into the data under `gameplay/`. They hold the tables as compiled
 (`ItemDocuments.TheTrackedDocumentsHoldTheCompiledTables`).
 
 `darkcloud --export-gameplay <directory>` writes the documents as compiled (the fishing ones too,

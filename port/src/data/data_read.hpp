@@ -12,8 +12,8 @@
 namespace dc::data {
 
 /**
- * The languages the extracted disc carries, as LanguageCode numbers, from the languages.json dcdata
- * writes for its release (dcdata::ReleaseOf); none when the data has no such file.
+ * The languages the extracted disc carries, as LanguageCode numbers, from the languages.json the setup
+ * writes for its release; none when the data has no such file.
  */
 std::vector<s32> DataLanguages();
 

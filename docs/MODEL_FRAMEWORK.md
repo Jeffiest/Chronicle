@@ -110,15 +110,17 @@ across yet, all from Dark Cloud's character `.cfg`:
 
 ## 4. Extraction
 
-`dcdata` converts the models through Kazarov's converter, the one Dark Cloud 2 uses, with a **game
-profile** saying how Dark Cloud's data differs:
+The launcher's setup converts the models with Noktus's converter (`noktus-convert models`, its
+`convert/models.hpp`), which publishes the same bundles, sidecars and `models.json` that `dcdata`
+published through Kazarov's converter, proven against them on the PAL disc. This section describes
+that first conversion, which the converter follows. `dcdata` converted the models through Kazarov's
+converter, the one Dark Cloud 2 uses, with a **game profile** saying how Dark Cloud's data differs:
 
-- **Kazarov** (`models_convert_dc1`) converts the textures and then every model, motion, weight
-  and bind pose into one tree, so each glTF points at the PNGs beside it. `dcdata` then packs the
-  textures as KTX2 for the game (`docs/PC.md`), and `dcdata export-png` writes the PNGs back, with
-  the glTF beside them, for opening a model elsewhere. The profile carries:
-  - **the game's configuration reader.** Chronicle hands Kazarov a reader (`ProfileReader`) that
-    turns a `.cfg` or `.clo` into typed commands; Kazarov doesn't know Dark Cloud's syntax.
+- **Kazarov** (`models_convert_dc1`) converted the textures and then every model, motion, weight
+  and bind pose into one tree, so each glTF pointed at the PNGs beside it. `dcdata` then packed the
+  textures as KTX2 for the game (`docs/PC.md`). The profile carries:
+  - **the game's configuration reader.** Chronicle handed Kazarov a reader that turned a `.cfg` or
+    `.clo` into typed commands; Kazarov doesn't know Dark Cloud's syntax.
   - **absolute frames.** Actions and `KEY` commands keep their source frames.
   - **fixed strip streams.** Every Dark Cloud strip corner indexes a position, normal and texture
     coordinate, plus a colour when the mesh has colours, as `CVisualVu1::CreateVUdataFromMDT`
@@ -147,7 +149,7 @@ Dark Cloud's data needed a few things the converter now handles for any game:
 | a character pack, `chara/c01d.chr` | `chara/c01d.gltf` (+ `.gltf.bin`) and `c01d.game.json`, the sidecar, which also holds its configuration as typed commands |
 | a loose model, `dun/item/main_data/<name>.mds` | `<name>.gltf` and a minimal `.game.json` |
 | a cloth file | its typed commands in the character's sidecar (section 8) |
-| textures a model uses | the PNGs the texture bake writes, referenced from the glTF; the game's copies are KTX2, and `export-png` gives the PNGs back |
+| textures a model uses | named in the glTF as PNGs; the data holds them as KTX2, so those PNGs aren't there |
 
 **Actions keep their frames.** Each `KEY` becomes one named glTF action, and the sidecar records its
 original start and end frame. The runtime places each action back at those frames, so retail code
@@ -358,26 +360,25 @@ Open:
 - **Size.** Converted models take 1.9 GB before packing, against 650 MB on the disc, mostly from
   motion packs placed into every model they fit (as for Dark Cloud 2). Each could instead live once,
   for Dark Cloud's motions apply by frame index.
-- **Stripping by default.** `extract` keeps the disc's files beside the glTF for now; stripping is
-  a separate step until loading from glTF is proven in play.
+- **Stripping by default.** The setup keeps the disc's files beside the glTF for now; Noktus's
+  converter has no stripping step.
 
 ---
 
 ## 12. Status
 
-- **Phase 1, extraction:** done. `extract` converts the models with the textures;
-  `dcdata convert-models <raw> <out>` converts the disc into a folder of its own.
+- **Phase 1, extraction:** done. `dcdata extract` converted the models with the textures; the
+  launcher's setup now does it with Noktus's converter (`noktus-convert models <data>`).
 - **Phase 2, loading:** on the PAL disc, every model, weight and bind pose rebuilds byte for byte,
   and every one of the 2,450 motions keeps its poses in every action (largest difference 9×10⁻⁶),
   never with more keys than the disc's. The loader rebuilds every source as its file is read.
-  `dcdata bake-assets <raw> <data>` publishes the models into a data folder; baked again over its
-  own output, it leaves out what it published before (`.assets` folders, glTF, buffers, sidecars,
-  `models.json`), which it would otherwise publish again beside the new files. Tested in play
+  `dcdata bake-assets <raw> <data>` published the models into a data folder. Tested in play
   in Norune and the attract movie.
 - **Phase 3, the rest:** every model source on the disc is indexed (11,949: scenes, georama `.scn`
   slots, dungeon `.mpd` parts, the opening's `.sne`, title and menu packs, collision models, items,
-  weapons, cutscene motion sets). `dcdata strip-models <data>` empties the converted sources in
-  place; stripped data reads back as the disc's.
+  weapons, cutscene motion sets). `dcdata strip-models <data>` emptied the converted sources in
+  place, and stripped data read back as the disc's (`ModelGltf.StrippedDataReadsBackAsTheDisc`,
+  given such data).
 - **Phase 4, cloth:** Enhanced (the PS2's step plus the body) and its Options row. Tests: on a
   skeleton, Enhanced keeps the cloth out of a leg the Original passes through; an arm pushes cloth out
   of it, presses it only as far as the chest and never deeper than it rests, and leaves cloth that

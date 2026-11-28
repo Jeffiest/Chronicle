@@ -8,7 +8,8 @@ param(
 $ErrorActionPreference = 'Stop'
 
 # Named one by one, so that a build missing any of them fails here and not on the other PC.
-$needed = @('darkcloud.exe', 'dcdata.exe', 'noktus-launcher.exe', 'CREDITS.md', 'SDL3.dll', 'lang', 'glyphs', 'assets/data.zip', 'assets/datapacks', 'assets/gameplay')
+$libraries = @('libc++.dll', 'libunwind.dll', 'libwinpthread-1.dll', 'SDL3.dll')
+$needed = @('darkcloud.exe', 'noktus-launcher.exe', 'CREDITS.md', 'lang', 'glyphs', 'assets/datapacks', 'assets/gameplay') + $libraries
 $missing = @($needed | Where-Object { -not (Test-Path -LiteralPath (Join-Path $Build $_)) })
 if ($missing.Count -gt 0) {
     throw "release: the build has no $($missing -join ', ')"
@@ -16,10 +17,22 @@ if ($missing.Count -gt 0) {
 
 New-Item -ItemType Directory -Force $Folder | Out-Null
 # The executables first: a game left running from this folder locks them, and the build should stop before anything has changed.
-foreach ($name in 'darkcloud.exe', 'dcdata.exe', 'noktus-launcher.exe') {
+foreach ($name in 'darkcloud.exe', 'noktus-launcher.exe') {
     Copy-Item -LiteralPath (Join-Path $Build $name) -Destination $Folder -Force
 }
-Get-ChildItem -LiteralPath $Build -Filter '*.dll' -File | Copy-Item -Destination $Folder -Force
+# By name: a build folder made before the launcher's setup still holds FFmpeg's libraries, which dcdata needed.
+foreach ($name in $libraries) {
+    Copy-Item -LiteralPath (Join-Path $Build $name) -Destination $Folder -Force
+}
+# The Vulkan loader, when the build has one (acquire -VulkanLoader): a GPU driver installs its own, but a PC without one still starts.
+$loader = Join-Path $Build 'vulkan-1.dll'
+if (Test-Path -LiteralPath $loader) {
+    Copy-Item -LiteralPath $loader -Destination $Folder -Force
+}
+# Folders made by older builds hold dcdata.exe and those libraries, which nothing uses now.
+Remove-Item -LiteralPath (Join-Path $Folder 'dcdata.exe') -ErrorAction SilentlyContinue
+Get-ChildItem -LiteralPath $Folder -Filter '*.dll' -File | Where-Object Name -Match '^(avcodec|avformat|avutil|swresample|swscale)-' |
+    Remove-Item -Force
 Copy-Item -LiteralPath (Join-Path $Build 'CREDITS.md') -Destination $Folder -Force
 foreach ($name in 'lang', 'glyphs', 'assets') {
     $old = Join-Path $Folder $name
@@ -27,6 +40,12 @@ foreach ($name in 'lang', 'glyphs', 'assets') {
         Remove-Item -LiteralPath $old -Recurse -Force
     }
     Copy-Item -LiteralPath (Join-Path $Build $name) -Destination $Folder -Recurse
+}
+# Older build trees hold the gameplay seed dcdata read.
+Remove-Item -LiteralPath (Join-Path $Folder 'assets/data.zip') -ErrorAction SilentlyContinue
+# An empty data folder is where the launcher, started on its own, sets the data up, and where Play.bat points the game.
+if (-not (Test-Path -LiteralPath (Join-Path $Folder 'data')) -and -not (Test-Path -LiteralPath (Join-Path $Folder 'data.zip'))) {
+    New-Item -ItemType Directory (Join-Path $Folder 'data') | Out-Null
 }
 
 function Write-Launcher([string]$Name, [string[]]$Settings) {

@@ -198,7 +198,7 @@ new rendering baseline without checking simulation state.
    publishing partially filled native buffers. The existing ring animation can
    overlap real I/O; it must not be shortened to hide a stall.
 4. First-use PNG decoding was substantial: console profiling measured about
-   357 ms for 141 unique scene PNGs. `dcdata` now bakes KTX2 with Zstandard
+   357 ms for 141 unique scene PNGs. The setup now bakes KTX2 with Zstandard
    instead (`docs/PC.md`), which unpacks about six times faster and loses
    nothing; PNG still loads, for data baked before. The PNG cache below only
    helps that older data.

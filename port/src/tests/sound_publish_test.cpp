@@ -168,7 +168,7 @@ TEST(SoundPublish, AMemberIsTheFirstWhoseNameMatchesIgnoringCase) {
     EXPECT_EQ(sound::FindMember(members, "missing.sq"), nullptr);
 }
 
-// DC_DATA is a data folder `dcdata publish-sound` has published sound into.
+// DC_DATA is a data folder `noktus-convert sound` has published sound into.
 TEST(SoundPublishRealData, EveryPublishedPackPlaysWhatTheOriginalsDo) {
     const char *env = std::getenv("DC_DATA");
     if (env == nullptr || *env == '\0') {
@@ -182,7 +182,7 @@ TEST(SoundPublishRealData, EveryPublishedPackPlaysWhatTheOriginalsDo) {
         }
     }
     if (documents.empty()) {
-        GTEST_SKIP() << "no published sound in DC_DATA; run dcdata publish-sound";
+        GTEST_SKIP() << "no published sound in DC_DATA; run noktus-convert sound on it";
     }
     const auto read = [&](const std::string &path) -> std::optional<std::vector<std::uint8_t>> {
         std::ifstream stream(data / path, std::ios::binary);

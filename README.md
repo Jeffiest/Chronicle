@@ -67,7 +67,7 @@ build.bat <configuration>
 ```
 
 The first Windows build downloads the pinned toolchain into `.kazarov/windows`, including
-llvm-mingw, Rust and an LGPL FFmpeg; see [`docs/WINDOWS.md`](docs/WINDOWS.md).
+llvm-mingw and SDL3; see [`docs/WINDOWS.md`](docs/WINDOWS.md).
 
 ### 4. Run the project
 
@@ -76,7 +76,7 @@ llvm-mingw, Rust and an LGPL FFmpeg; see [`docs/WINDOWS.md`](docs/WINDOWS.md).
 ```
 
 Native runs through `run.bat` or `run.sh` keep runtime files in the ignored
-`port/run/` directory: extracted data in `data/` or packed data in `data.zip`, saves and settings in `save/`,
+`port/run/` directory: the game data in `data/`, saves and settings in `save/`,
 and soundtrack files, icons and relative screenshot output alongside them.
 Relative input and output arguments resolve from `port/run/`; use absolute paths
 for files elsewhere. Build output stays in `port/build/`.

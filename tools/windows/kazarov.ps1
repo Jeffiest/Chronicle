@@ -59,9 +59,7 @@ $markers = @(
     'deps/ninja/ninja.exe',
     'deps/glslang/bin/glslang.exe',
     'deps/sdl/SDL3-3.4.18/x86_64-w64-mingw32/lib/cmake/SDL3',
-    'deps/ffmpeg/kz-ffmpeg-9.0.2/bin/ffmpeg.exe',
-    'deps/vulkan/Vulkan-Headers-vulkan-sdk-1.4.363.0/include',
-    'deps/rust/1.99.0-gnullvm/bin/cxxbridge.exe'
+    'deps/vulkan/Vulkan-Headers-vulkan-sdk-1.4.363.0/include'
 )
 if (@($markers | Where-Object { -not (Test-Path -LiteralPath (Join-Path $root $_)) }).Count -gt 0) {
     & "$PSScriptRoot/acquire.ps1" -Root $root
@@ -69,7 +67,7 @@ if (@($markers | Where-Object { -not (Test-Path -LiteralPath (Join-Path $root $_
 }
 $deps.Dispose()
 
-# configure.ps1 runs when the directory has no build.ninja, or its cache was made for another path or FFmpeg tree.
+# configure.ps1 runs when the directory has no build.ninja, or its cache was made for another path.
 # A stale cache is deleted first, so CMake does not reuse paths that no longer exist.
 function Read-CacheValue([string]$File, [string]$Key) {
     if (-not (Test-Path -LiteralPath $File)) { return $null }
@@ -79,25 +77,16 @@ function Read-CacheValue([string]$File, [string]$Key) {
 }
 $source = $checkout.Replace('\', '/')
 $buildPath = $build.Replace('\', '/')
-$ffmpegDir = "$($root.Replace('\', '/'))/deps/ffmpeg/kz-ffmpeg-9.0.2"
 $cache = Join-Path $build 'CMakeCache.txt'
 $cachedSource = Read-CacheValue $cache 'CMAKE_HOME_DIRECTORY'
 $cachedBuild = Read-CacheValue $cache 'CMAKE_CACHEFILE_DIR'
-$cachedFfmpeg = Read-CacheValue $cache 'KZ_FFMPEG_DIR'
-# Corrosion caches the Rust target's native libraries once; a cache first made with another Rust keeps an empty list.
-$rustc = "$($root.Replace('\', '/'))/deps/rust/1.99.0-gnullvm/bin/rustc.exe"
-$cachedRust = Read-CacheValue $cache 'Rust_COMPILER_CACHED'
-$cachedRustLibs = Read-CacheValue $cache 'Rust_CARGO_TARGET_LINK_NATIVE_LIBS'
-$stale = ($null -ne $cachedSource -and $cachedSource -ne $source) -or ($null -ne $cachedBuild -and $cachedBuild -ne $buildPath) -or
-    ($null -ne $cachedRust -and ($cachedRust -ne $rustc -or $cachedRustLibs -eq ''))
+$stale = ($null -ne $cachedSource -and $cachedSource -ne $source) -or ($null -ne $cachedBuild -and $cachedBuild -ne $buildPath)
 if ($stale) {
     foreach ($file in 'CMakeCache.txt', 'CMakeFiles', 'build.ninja', '.ninja_log', '.ninja_deps') {
         Remove-Item -LiteralPath (Join-Path $build $file) -Recurse -Force -ErrorAction SilentlyContinue
     }
 }
-# ninja re-runs CMake from the existing cache on its own, so a cache configured without KZ_FFMPEG_DIR must be reconfigured here.
-$reconfigure = $cachedFfmpeg -ne $ffmpegDir
-if ($stale -or $reconfigure -or -not (Test-Path -LiteralPath (Join-Path $build 'build.ninja'))) {
+if ($stale -or -not (Test-Path -LiteralPath (Join-Path $build 'build.ninja'))) {
     & "$PSScriptRoot/configure.ps1" -Root $root -BuildDirectory $build -BuildType $buildType
     if ($LASTEXITCODE) { exit $LASTEXITCODE }
 }
@@ -115,8 +104,9 @@ if ($command -eq 'build') {
     exit 0
 }
 
-# The game data is extracted into port/run/data, once per disc and dcdata.exe. data/.kazarov-data
-# records both files' sizes and write times; a run with the same ones skips the extraction.
+# Noktus's launcher sets the game data up in port/run/data, once per disc and noktus-launcher.exe. port/run/.kazarov-data
+# records both files' sizes and write times; a run with the same ones skips the setup. It sits beside data\, since a setup
+# replaces the whole folder.
 $iso = @(
     (Join-Path $checkout 'rom/pal/Dark Cloud (PAL).iso'),
     (Join-Path $checkout 'rom/Dark Cloud (PAL).iso')
@@ -125,12 +115,12 @@ $iso = @(
 $run = Join-Path $checkout 'port/run'
 New-Item -ItemType Directory -Force $run | Out-Null
 $data = Join-Path $run 'data'
-# Every port configuration extracts into the same data\, so they take one lock for it. The game holds it shared while it runs.
+# Every port configuration sets up the same data\, so they take one lock for it. The game holds it shared while it runs.
 $dataLockFile = Join-Path $locks 'port-data.lock'
 if (-not $iso) {
-    # Without a disc image an existing data\ is used; otherwise the game asks for its data.
+    # Without a disc image an existing data\ is used; otherwise the game says how to set its data up.
     if (-not (Test-Path -LiteralPath $data -PathType Container)) {
-        [Console]::Error.WriteLine('kazarov: no PAL disc image found; the game will ask for its data')
+        [Console]::Error.WriteLine('kazarov: no PAL disc image found; the game will say how to set its data up')
     }
 } else {
     $dataLock = $null
@@ -143,16 +133,21 @@ if (-not $iso) {
             Start-Sleep -Milliseconds 500
         }
     }
-    $dcdata = Join-Path $build 'dcdata.exe'
+    $launcher = Join-Path $build 'noktus-launcher.exe'
     $isoInfo = Get-Item -LiteralPath $iso
-    $dcdataInfo = Get-Item -LiteralPath $dcdata
-    $want = "iso $($isoInfo.Length) $($isoInfo.LastWriteTimeUtc.Ticks)`ndcdata $($dcdataInfo.Length) $($dcdataInfo.LastWriteTimeUtc.Ticks)"
-    $stamp = Join-Path $data '.kazarov-data'
+    $launcherInfo = Get-Item -LiteralPath $launcher
+    $want = "iso $($isoInfo.Length) $($isoInfo.LastWriteTimeUtc.Ticks)`nlauncher $($launcherInfo.Length) $($launcherInfo.LastWriteTimeUtc.Ticks)"
+    $stamp = Join-Path $run '.kazarov-data'
     $have = if (Test-Path -LiteralPath $stamp) { (Get-Content -LiteralPath $stamp -Raw) -replace "`r", '' } else { '' }
     if ($have.Trim() -ne $want) {
-        New-Item -ItemType Directory -Force $data | Out-Null
-        & $dcdata extract $iso $data
-        if ($LASTEXITCODE) { exit $LASTEXITCODE }
+        Remove-Item -LiteralPath $stamp -ErrorAction SilentlyContinue
+        # The launcher sets up the data DC_DATA names, as a folder (--folder) for --data. It's a windowed program, which PowerShell
+        # waits for only when its output is piped.
+        $env:DC_DATA = $data
+        & $launcher --setup $iso --folder | Out-Host
+        $setupCode = $LASTEXITCODE
+        Remove-Item Env:DC_DATA
+        if ($setupCode) { exit $setupCode }
         Set-Content -LiteralPath $stamp -Value $want
     }
     $dataLock.Dispose()
@@ -160,7 +155,7 @@ if (-not $iso) {
 
 $lock.Dispose()
 
-# The game reads data\ while it runs, so it holds the data lock shared; another configuration's extraction waits for it.
+# The game reads data\ while it runs, so it holds the data lock shared; another configuration's setup waits for it.
 $dataShared = $null
 $dataSharedAnnounced = $false
 while ($null -eq $dataShared) {
@@ -172,12 +167,12 @@ while ($null -eq $dataShared) {
     }
 }
 
-# Another configuration can re-extract between the two locks; the game then refuses to start.
+# Another configuration can set the data up again between the two locks; the game then refuses to start.
 if ($iso) {
     $have = if (Test-Path -LiteralPath $stamp) { (Get-Content -LiteralPath $stamp -Raw) -replace "`r", '' } else { '' }
     if ($have.Trim() -ne $want) {
         $dataShared.Dispose()
-        [Console]::Error.WriteLine("kazarov: $stamp no longer matches this build's dcdata; run again")
+        [Console]::Error.WriteLine("kazarov: $stamp no longer matches this build's launcher; run again")
         exit 1
     }
 }

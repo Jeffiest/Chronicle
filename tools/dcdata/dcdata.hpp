@@ -1,7 +1,7 @@
 #pragma once
 
-// The extractor's core, header-only so the port's tests and its data reader can use it without
-// linking the tool. It includes no game header.
+// The core of dcdata, the extractor Noktus's converter replaced: header-only, so the port's data reader and its tests
+// keep using it without the tool. It includes no game header.
 
 #include <algorithm>
 #include <array>

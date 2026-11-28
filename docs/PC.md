@@ -29,8 +29,8 @@ using them. A directly launched executable retains the path defaults below.
 A build without named targets also brings `release/<config>/` up to date, for
 example `release/linux-x64-release/`: the executables, SDL3, `lang`, `glyphs`, `assets` and
 `play.sh`, which starts the game with its data and saves in that folder. It needs a system
-as recent as the build's. `data` and `save` are kept, and nothing checks that `data` still
-suits the build, so delete it after a change to `dcdata` or to what it makes.
+as recent as the build's. `data` and `save` are kept; the game says when the data is older
+than it reads, and the launcher sets it up again.
 
 The build runs in the dev container (in place when already inside one) using
 the Debug `linux-x64` preset, and discards a `CMakeCache.txt` configured for
@@ -55,18 +55,16 @@ complete recipe on Ubuntu 26.04.
 The game's files come from the disc (see "Game data"), set up by Noktus's launcher
 (`noktus-launcher`, built beside the game): without them, or with data an older
 version set up, a windowed start says so and offers to open it. From a shell,
-`noktus-launcher --setup <disc image>` sets up the data where the game finds it, and
-`dcdata` still does it by hand:
+`noktus-launcher --setup <disc image>` sets up the data where the game finds it:
 
 ```sh
-port/build/pc/dcdata extract "rom/pal/Dark Cloud (PAL).iso" data
-port/build/pc/dcdata pack data
+DC_DATA="$PWD/data" port/build/pc/noktus-launcher --setup "rom/pal/Dark Cloud (PAL).iso"
 port/build/pc/darkcloud --data data --save save
 ```
 
-`pack` writes `data.zip` beside `data/`. The archive contains the extracted and normalized game data, including `languages.json`; you can install just the archive for game data. When both are present, the archive supplies game files. Keep `data/` until you have verified the archive and any workflows that need loose files.
+The setup writes `data.zip` beside the data's place (`--folder` after the image writes a `data/` folder instead), and puts it in place of whatever data was there, folder or archive: the old is moved aside and deleted once the new is in. The archive contains the extracted and normalized game data, including `languages.json`; you can install just the archive for game data. When both are present, the archive supplies game files.
 
-The extractor accepts a PAL or NTSC disc image. For NTSC data it supplies the
+The setup accepts a PAL or NTSC disc image. For NTSC data it supplies the
 localized filenames and pack members expected by the shared game code, including
 the dungeon event text that NTSC keeps inside each `event.stb`. For the
 PAL disc's English data it gives every weapon icon sheet the one in the HUD's
@@ -77,12 +75,12 @@ quick-change ring the icon came out in the wrong colours. The other languages'
 fishing and shop sheets get it too. Original disc files remain in the extracted
 tree for verification against `DATA.HD2`;
 normalized pack copies live under `data/normalized` and are selected by the
-port's file index. Extract again after updating the port to refresh them.
+port's file index. Set the data up again after updating the port to refresh them.
 
-The extractor also writes `languages.json`: the release the disc is and the
+The setup also writes `languages.json`: the release the disc is and the
 languages it carries, as `LanguageCode` numbers. It knows a release by a
-fingerprint of its `DATA.HD2` (dcdata's `KnownReleases`, which prints the name
-it found); a release it does not know gets NTSC's or PAL's languages by its file
+fingerprint of its `DATA.HD2` (`ReleaseOf` in Noktus's `convert/raw.cpp`);
+a release it does not know gets NTSC's or PAL's languages by its file
 layout. The port offers the languages in `SupportedLanguages`: with one, it
 starts in it past the language select; with several, the select offers them.
 NTSC 1.02 has American English (1) alone, as retail NTSC: the disc's other
@@ -1784,7 +1782,9 @@ The root `CMakeLists.txt` only picks the platform:
   `srand`, `exit__2`); and the placement `operator new` for `u_long128`
   arenas. `extern "C"` game names may sit inside `dc::game`, since C linkage
   ignores the namespace.
-- `tools/dcdata` is the data extraction tool.
+- `tools/dcdata` holds the header-only disc readers (`dcdata.hpp`, `ktx2.hpp`, `sound_data.hpp`,
+  `character_profile.hpp`) the game and its tests use; the extraction tool they came from is gone,
+  replaced by Noktus's launcher and converter.
 - `port/include` holds `port.h`, included ahead of every unit the port
   compiles.
 
@@ -1957,55 +1957,56 @@ which verifies every image byte for byte.
 ## Game data
 
 The game reads extracted files from a plain directory or a sibling `data.zip` archive, not from the disc.
-`port/build/pc/dcdata` (`tools/dcdata`) makes it:
+Noktus's launcher (`port/build/pc/noktus-launcher`, built from `tools/noktus` beside the game) makes it, in its
+Setup page or from a shell:
 
 ```sh
-port/build/pc/dcdata extract "rom/pal/Dark Cloud (PAL).iso" data
-port/build/pc/dcdata pack data
-port/build/pc/dcdata list "rom/pal/Dark Cloud (PAL).iso"
-port/build/pc/dcdata publish-sound data
-port/build/pc/dcdata publish-gameplay data
+port/build/pc/noktus-launcher --setup "rom/pal/Dark Cloud (PAL).iso"           # data.zip where the game looks
+DC_DATA=data port/build/pc/noktus-launcher --setup "rom/pal/Dark Cloud (PAL).iso" --folder
 ```
 
-`pack` takes an existing extracted directory and writes a ZIP archive beside it by default; a second output path is optional, and an existing archive there is never replaced. It stores files without compression so the port can read them without a decompression cost (the baked textures are already compressed). It writes classic ZIP while the archive fits it, and adds ZIP64's records past 4 GiB or 65,534 files: the extracted data with its baked textures and models is about 5 GB in 42,685 files. Each file must stay under 2 GiB. The runtime also reads standard deflated ZIP entries and ZIP64 archives from other writers; encrypted and multi-disk archives are unsupported. The game gives `data.zip` priority over loose files when both exist. It opens the archive once and reads entries at their offsets, from several threads at once (overlapped reads on Windows), checking each entry's CRC the first time it's read in a run: a later read that differed, from a failing disk say, wouldn't be caught. On Windows this is the way to play: each loose file's open is scanned by the antivirus, about 3.4 ms a file on the laptop measured on 2026-11-15, which made the hitches as areas load. Do not modify an archive while the game is running.
+It sets up the data where the game would look for it (`DC_DATA` first, as below), builds the new data beside
+any old, and replaces the old, folder or archive, only once the new is whole. Its stages are those of Noktus's
+converter, which `port/build/pc/noktus/noktus-convert` (built in the Linux and macOS build trees, not installed or
+packaged) runs one at a time on a data folder, in the launcher's order:
 
-Extraction runs the disc's asset classes side by side. `dcdata::ClassOf` sorts the files by extension into textures, models, audio, movies, scripts, packs and the rest; `dcdata::Extract` cuts each class into slices of about 32 MiB and hands them to a `JobRunner`. The `dcdata` tool passes Kazarov's shared scheduler (`kazarov::job_set_run`, the one `dc2data` runs its conversion jobs on), which starts the largest slice of each class first and stops at the first failure; without a runner, as in the host tests, `dcdata::RunOnThreads` interleaves the same slices on plain threads. `dcdata pack` checksums the files on all cores and writes the archive with `dcdata::PackDirectory` (Kazarov's stored writer is classic ZIP only); for 5 GB it takes about half a minute.
+```sh
+noktus-convert raw "rom/pal/Dark Cloud (PAL).iso" data
+noktus-convert textures data
+noktus-convert models data
+noktus-convert gameplay port/build/pc/assets/gameplay data
+noktus-convert sound data
+noktus-convert pack data
+```
 
 The source is a disc image, read through its ISO 9660 tree, or a directory
 that holds `DATA.DAT` and `DATA.HD2` (such as `rom/pal/extracted/iso`).
-`extract` writes every file `DATA.HD2` indexes to `<data>/<path>`, the path
+`raw` writes every file `DATA.HD2` indexes to `<data>/<path>`, the path
 lowercased with `/` separators and no leading separator, at its exact size,
-and copies the index itself to `<data>/data.hd2`. A file already present at
-its size is kept, so a rerun only repairs what is missing. When a path is
+and copies the index itself to `<data>/data.hd2`. When a path is
 listed twice, only the first is written, as the game only ever finds the
-first. `list` prints each file's sector, size and path. `extract` also
-publishes the sound packs in ChronicleTwo's bank, sample and sequence formats
-beside the originals, which the game plays in their place, and
-`publish-sound <data>` does that alone (`docs/AUDIO_FRAMEWORK.md`).
-`extract` also converts the models, motions, skin weights and bind poses to
+first. `sound` publishes the sound packs in ChronicleTwo's bank, sample and sequence formats
+beside the originals, which the game plays in their place (`docs/AUDIO_FRAMEWORK.md`).
+`models` converts the models, motions, skin weights and bind poses to
 glTF beside the originals, indexed by `models.json`; the game rebuilds the
-retail records from them as it reads a file. `convert-models <raw> <out>`
-writes that conversion to a folder of its own, `bake-assets <raw> <data>`
-publishes it into extracted data, and `strip-models <data>` empties the
-converted originals (`docs/MODEL_FRAMEWORK.md`).
-Baked textures are KTX2 (`tools/dcdata/ktx2.hpp`): each picture level is
-RGBA8 in sRGB, compressed with Zstandard, which loses nothing. Kazarov's
-converter writes PNGs; `dcdata` packs each one a texture document names into
-a KTX2 beside it, checks it gives back the same pixels, points the document at
-it and removes the PNG. The game reads either, so data baked before still
+retail records from them as it reads a file (`docs/MODEL_FRAMEWORK.md`). It runs after `textures`, whose
+pictures the materials name.
+Baked textures are KTX2 (`tools/dcdata/ktx2.hpp` reads them): each picture level is
+RGBA8 in sRGB, compressed with Zstandard, which loses nothing, beside a document for each source under `textures/`.
+The game also reads PNG, so data baked before KTX2 still
 loads. With the game's own decoders, the menus' 2,321 textures took 4.5 s to
 decode as PNG (stb_image) and 0.73 s to unpack as KTX2, and went from 365 MB to
-167 MB; every baked picture together went from 1,130 MB to 549 MB. Baking again over data baked as PNG replaces
-those PNGs, each once it's found to be the very picture it bakes in its place,
-and their documents; anything else, or a picture edited since, it refuses and
-keeps, as before. `export-png <data> <out>` writes the textures back as PNG, their
-documents pointing at those, with the models' glTF bundles, whose images then
-open: the files to mod from. The glTF bundles in the data itself point at PNGs
+167 MB; every baked picture together went from 1,130 MB to 549 MB.
+The glTF bundles in the data point at PNGs
 that aren't there, since the game never reads a glTF's images.
-`extract` and `publish-gameplay` write the gameplay documents tracked in
-`port/gameplay` into the data under `gameplay/`, from the seed the build
-seals beside `dcdata` (`assets/data.zip`), so a package ships that folder with
-it (`docs/ITEM_FRAMEWORK.md`, `docs/FISHING_FRAMEWORK.md`).
+`gameplay` writes the gameplay documents tracked in
+`port/gameplay`, which the build copies to `assets/gameplay` beside the game, into the data under `gameplay/`,
+so a package ships that folder with the launcher (`docs/ITEM_FRAMEWORK.md`, `docs/FISHING_FRAMEWORK.md`).
+A setup ends by writing `data_version.json`, the layout's version, before it packs; no `noktus-convert`
+command writes it, so data made by hand reads as layout 1 (below), and the game will call it older once the
+layout moves past that.
+
+`pack` writes the data folder as a ZIP archive, `data.zip` beside it by default; a second output path is optional, and an existing archive there is never replaced. It stores files without compression so the port can read them without a decompression cost (the baked textures are already compressed). It writes classic ZIP while the archive fits it, and adds ZIP64's records past 4 GiB or 65,534 files: the data with its baked textures and models is about 5 GB in about 42,700 files. Each file must stay under 2 GiB. The runtime also reads standard deflated ZIP entries and ZIP64 archives from other writers; encrypted and multi-disk archives are unsupported. The game gives `data.zip` priority over loose files when both exist. It opens the archive once and reads entries at their offsets, from several threads at once (overlapped reads on Windows), checking each entry's CRC the first time it's read in a run: a later read that differed, from a failing disk say, wouldn't be caught. On Windows this is the way to play: each loose file's open is scanned by the antivirus, about 3.4 ms a file on the laptop measured on 2026-11-15, which made the hitches as areas load. Do not modify an archive while the game is running.
 
 The layout of `data/` or the root of `data.zip` is the disc archive's own: `dun/pack/maindat.pac`,
 `commenu/a_eng/savetex.pak`, `sound/bgm/...` and so on. Lookups fold case,
@@ -2035,8 +2036,8 @@ game looks for and does not find behave as on the disc: `LoadFile2` returns
 
 ## Packaging
 
-`cmake --install port/build/pc --prefix <dir>` installs `darkcloud` and `dcdata`
-to `<dir>/bin`; an installed copy finds its data and saves under
+`cmake --install port/build/pc --prefix <dir>` installs `darkcloud` and `noktus-launcher`
+to `<dir>/bin`, with `lang`, `glyphs` and `assets` beside them; an installed copy finds its data and saves under
 `$XDG_DATA_HOME/chronicle` (above). The Linux release is a Flatpak,
 `org.themoonpeople.Chronicle`, built from `port/flatpak/` by
 `.github/workflows/pc.yml`; `docs/FLATPAK.md` covers building,

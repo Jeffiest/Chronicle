@@ -197,7 +197,8 @@ TEST(ModelGltf, EveryPublishedSourceRebuildsByteForByte) {
     const char *data = std::getenv("DC_MODEL_DATA");
     const char *raw = std::getenv("DC_MODEL_RAW");
     if (data == nullptr || raw == nullptr) {
-        GTEST_SKIP() << "Set DC_MODEL_DATA to data converted by dcdata convert-models from the raw tree in DC_MODEL_RAW";
+        GTEST_SKIP() << "Set DC_MODEL_RAW to a raw tree (noktus-convert raw) and DC_MODEL_DATA to a copy "
+                        "of it that noktus-convert models has converted";
     }
     dc::test::EnvSnapshot environment = dc::test::SaveEnv("DC_DATA");
     dc::test::SetEnv("DC_DATA", data, 1);
@@ -249,7 +250,8 @@ TEST(ModelGltf, EveryMotionKeepsItsPosesInEveryAction) {
     const char *data = std::getenv("DC_MODEL_DATA");
     const char *raw = std::getenv("DC_MODEL_RAW");
     if (data == nullptr || raw == nullptr) {
-        GTEST_SKIP() << "Set DC_MODEL_DATA to data converted by dcdata convert-models from the raw tree in DC_MODEL_RAW";
+        GTEST_SKIP() << "Set DC_MODEL_RAW to a raw tree (noktus-convert raw) and DC_MODEL_DATA to a copy "
+                        "of it that noktus-convert models has converted";
     }
     dc::test::EnvSnapshot environment = dc::test::SaveEnv("DC_DATA");
     dc::test::SetEnv("DC_DATA", data, 1);
@@ -375,7 +377,8 @@ TEST(ModelGltf, SplicingPutsAnEmptiedPackMemberBack) {
     const char *data = std::getenv("DC_MODEL_DATA");
     const char *raw = std::getenv("DC_MODEL_RAW");
     if (data == nullptr || raw == nullptr) {
-        GTEST_SKIP() << "Set DC_MODEL_DATA to data converted by dcdata convert-models from the raw tree in DC_MODEL_RAW";
+        GTEST_SKIP() << "Set DC_MODEL_RAW to a raw tree (noktus-convert raw) and DC_MODEL_DATA to a copy "
+                        "of it that noktus-convert models has converted";
     }
     dc::test::EnvSnapshot environment = dc::test::SaveEnv("DC_DATA");
     dc::test::SetEnv("DC_DATA", data, 1);
@@ -448,7 +451,7 @@ void MotionRanges(std::span<const std::uint8_t> bytes, std::size_t base, std::ve
 
 } // namespace
 
-// The data with its converted sources emptied (dcdata strip-models) reads back as the disc: every
+// The data with its converted sources emptied (the old dcdata strip-models) reads back as the disc: every
 // file, spliced from the published models as the game reads it, equals the disc's, but for the
 // motions, which come back from their actions and are compared pose by pose above.
 // The game reads every vertex channel of a motion at its first channel's key, so a motion's channels
@@ -458,7 +461,8 @@ TEST(ModelGltf, MotionsGoInOnlyAsTheDiscHasThem) {
     const char *data = std::getenv("DC_MODEL_DATA");
     const char *raw = std::getenv("DC_MODEL_RAW");
     if (data == nullptr || raw == nullptr) {
-        GTEST_SKIP() << "Set DC_MODEL_DATA to data converted by dcdata convert-models from the raw tree in DC_MODEL_RAW";
+        GTEST_SKIP() << "Set DC_MODEL_RAW to a raw tree (noktus-convert raw) and DC_MODEL_DATA to a copy "
+                        "of it that noktus-convert models has converted";
     }
     dc::test::EnvSnapshot environment = dc::test::SaveEnv("DC_DATA");
     dc::test::SetEnv("DC_DATA", data, 1);
@@ -520,7 +524,8 @@ TEST(ModelGltf, StrippedDataReadsBackAsTheDisc) {
     const char *data = std::getenv("DC_MODEL_STRIPPED");
     const char *raw = std::getenv("DC_MODEL_RAW");
     if (data == nullptr || raw == nullptr) {
-        GTEST_SKIP() << "Set DC_MODEL_STRIPPED to data stripped by dcdata strip-models, and DC_MODEL_RAW to the disc's";
+        GTEST_SKIP() << "Set DC_MODEL_STRIPPED to data stripped by the old dcdata strip-models, and DC_MODEL_RAW to the "
+                        "disc's raw tree (noktus-convert raw)";
     }
     dc::test::EnvSnapshot environment = dc::test::SaveEnv("DC_DATA");
     dc::test::SetEnv("DC_DATA", data, 1);

@@ -120,8 +120,8 @@ void Forget(State &state) {
 // Stops the game: data whose sources were emptied can't run without the models that rebuild them.
 [[noreturn]] void Unrecoverable(const std::string &why) {
     std::fprintf(stderr,
-                 "%s\nThe game data's models were stripped (dcdata strip-models), so the game can't load them "
-                 "from the disc's files either. Extract the data again, or run dcdata bake-assets on it.\n",
+                 "%s\nThe game data's models were stripped (by dcdata strip-models), so the game can't load them "
+                 "from the disc's files either. Set the data up again with the launcher.\n",
                  why.c_str());
     std::fflush(stderr);
     std::abort();

@@ -318,7 +318,7 @@ TEST_F(ItemDocuments, APacksChangesReachTheRegistryAndLeaveWithThem) {
 }
 
 TEST_F(ItemDocuments, TheTrackedDocumentsHoldTheCompiledTables) {
-    // port/gameplay/items, which the build seals into its gameplay seed and dcdata writes into the data.
+    // port/gameplay/items, which the build puts in assets/gameplay and the launcher's setup writes into the data.
     const fs::path        tracked = fs::path(__FILE__).parent_path().parent_path().parent_path() / "gameplay/items";
     std::set<std::string> exported;
     for (const fs::directory_entry &entry : fs::directory_iterator(directory / "exported/gameplay/items")) {

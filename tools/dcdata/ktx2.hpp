@@ -1,7 +1,7 @@
 #pragma once
 
 // Baked textures as KTX2 (Khronos's container for GPU textures): one level of RGBA8 in sRGB, compressed with Zstandard,
-// which loses nothing. Shared by dcdata, which writes them, and the game, which reads them; both link zstd.
+// which loses nothing. The game reads them; Noktus's converter writes them now, as dcdata did with this file's encoder.
 // A PNG was the baked form before: decoding one cost the game's thread about six times what this does.
 
 #include <zstd.h>
@@ -21,7 +21,7 @@ inline constexpr std::uint32_t kR8G8B8A8Unorm = 37;
 inline constexpr std::uint32_t kR8G8B8A8Srgb = 43;
 inline constexpr std::uint32_t kSupercompressionNone = 0;
 inline constexpr std::uint32_t kSupercompressionZstd = 2;
-// The level dcdata writes at: slow to write once, and as quick to read as any other.
+// The level dcdata wrote at: slow to write once, and as quick to read as any other.
 inline constexpr int kZstdLevel = 19;
 
 namespace detail {

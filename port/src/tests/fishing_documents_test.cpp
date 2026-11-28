@@ -147,7 +147,7 @@ TEST_F(FishingDocuments, TheCompiledTablesAreRetails) {
 }
 
 TEST_F(FishingDocuments, TheTrackedDocumentsHoldTheCompiledTables) {
-    // port/gameplay/fishing, which the build seals into its gameplay seed and dcdata writes into the data.
+    // port/gameplay/fishing, which the build puts in assets/gameplay and the launcher's setup writes into the data.
     const fs::path        tracked = fs::path(__FILE__).parent_path().parent_path().parent_path() / "gameplay/fishing";
     std::set<std::string> files;
     for (const fs::directory_entry &entry : fs::directory_iterator(tracked)) {

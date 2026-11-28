@@ -100,7 +100,7 @@ the quest's ID with `:` as `.` (`lures:lost_ring` is `lures.lost_ring.json`). Th
 after the items and fishing, from every active datapack and the data, each file name once, the
 highest-priority pack's first (as custom items are, docs/ITEM_FRAMEWORK.md), and registered after the
 quests in code, in ID order: the order their choices appear in an NPC's menu. The game's own are tracked
-in `port/gameplay/quests/` and sealed into its data. A document that cannot be used is reported
+in `port/gameplay/quests/` and written into its data by the launcher's setup. A document that cannot be used is reported
 (`config: <path>: <where>: <why>`) and left out, as is one naming an item no item document has; a save
 keeps such a quest's progress (section 6). A pack's quest uses an ID of its own namespace; the game's
 own keep the bare IDs their saves already have.

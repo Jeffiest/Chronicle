@@ -27,9 +27,6 @@ jobs:
         run: |
           brew install llvm lld cmake ninja python glslang sdl3 vulkan-headers vulkan-loader vulkan-tools molten-vk \
             googletest nlohmann-json
-          rustup toolchain install 1.99.0 --profile minimal
-          rustup default 1.99.0
-          tools/ci/prebuilt-deps.sh macos-arm64
           # SDL loads the Vulkan loader by name, and dyld does not search Homebrew's prefix.
           echo "SDL_VULKAN_LIBRARY=$(brew --prefix vulkan-loader)/lib/libvulkan.1.dylib" >> "$GITHUB_ENV"
           echo "VK_DRIVER_FILES=$(brew --prefix)/etc/vulkan/icd.d/MoltenVK_icd.json" >> "$GITHUB_ENV"
@@ -84,7 +81,7 @@ jobs:
           [ "$status" -eq 0 ] || [ "$status" -eq 4 ]
 
       - name: Package the macOS build
-        run: tar -czf artifacts/chronicle-macos-arm64.tar.gz -C port/build/macos-arm64 darkcloud dcdata lang glyphs assets
+        run: tar -czf artifacts/chronicle-macos-arm64.tar.gz -C port/build/macos-arm64 darkcloud noktus-launcher CREDITS.md lang glyphs assets
 
       - name: Upload the macOS build
         uses: actions/upload-artifact@v7

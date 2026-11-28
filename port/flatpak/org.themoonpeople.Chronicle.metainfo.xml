@@ -14,8 +14,8 @@
       affiliated with or endorsed by the game's developer or publisher.
     </p>
     <p>
-      No game data is included. You need your own copy of the PAL disc: the bundled dcdata tool
-      extracts its files from a disc image into the application's data directory, and the game reads
+      No game data is included. You need your own copy of the PAL disc: the bundled launcher
+      converts its files from a disc image into the application's data directory, and the game reads
       them from there. Saves are kept in the same place.
     </p>
   </description>

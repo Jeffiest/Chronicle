@@ -27,7 +27,7 @@ From the checkout, in a Command Prompt:
 ```bat
 build.bat                  & rem windows-x64-release: optimised, port\build\windows-x64-release
 build.bat windows-x64      & rem Debug, port\build\windows-x64
-run.bat                    & rem builds, extracts the game data once, then starts darkcloud.exe
+run.bat                    & rem builds, sets the game data up once, then starts darkcloud.exe
 ```
 
 `run.bat` takes the arguments for `darkcloud.exe` after the configuration name, and
@@ -39,10 +39,8 @@ for the configuration, through the same `acquire.ps1` dependencies, and keeps th
 downloads and locks in `<checkout>\.kazarov`, which both configurations share:
 
 - `acquire.ps1` runs only when a dependency is missing. It verifies each pinned archive's SHA-256.
-  It also installs Rust and FFmpeg (see "Rust and FFmpeg" below), so the first run downloads them.
 - `configure.ps1` runs only when the build directory has no `build.ninja`, or its
-  `CMakeCache.txt` was made for another checkout path, which deletes the cache files first,
-  or without the current `KZ_FFMPEG_DIR`.
+  `CMakeCache.txt` was made for another checkout path, which deletes the cache files first.
 - `build.ps1` builds the executables with Ninja, so an unchanged tree rebuilds nothing.
 - A lock in `.kazarov\locks` serialises runs of one configuration; other configurations run in parallel.
 
@@ -52,19 +50,19 @@ Each Windows `build.bat` also brings `release\<config>\` up to date, for example
 `release\windows-x64-release\`, with the executables, DLLs, `lang`, `glyphs` and `assets`.
 Copy that folder to any place you can write to, on Windows 10 or later with a Vulkan 1.3 driver,
 and start `Play.bat`, which writes `chronicle.log` beside the game. HDR is on the Display page of
-Options, with HDR on in Windows. The folder starts with no game data: the first start asks for the disc and keeps the
-data in a `data` folder beside the game, with saves in `save`. Later builds leave both alone, and
-nothing checks that `data` still suits the build, so delete it after a change to `dcdata` or to
-what it makes. A game left running from the folder stops the next build.
+Options, with HDR on in Windows. The folder starts with no game data: `noktus-launcher.exe` beside the game sets
+it up from the disc, and the game started without it says so and offers to open the launcher. Later builds leave the
+`data` and `save` folders alone; the game says when the data is older than it reads, and the launcher sets it up
+again. A game left running from the folder stops the next build.
 
 ## Game data
 
-`run.bat` extracts the data with `dcdata.exe` from `rom\pal\Dark Cloud (PAL).iso`,
+`run.bat` sets the data up with `noktus-launcher.exe --setup <disc> --folder` from `rom\pal\Dark Cloud (PAL).iso`,
 or from `rom\Dark Cloud (PAL).iso` when the first is missing, into `port\run\data\` in the checkout.
-It records the disc's and `dcdata.exe`'s sizes and times in `data\.kazarov-data`, so a
-later run with both unchanged skips the extraction. With no disc at either path it uses
-an existing `data\` as it stands; with no `data\` either, the game asks for the disc and
-runs the `dcdata.exe` beside it, so that route converts the textures and models too.
+It records the disc's and `noktus-launcher.exe`'s sizes and times in `port\run\.kazarov-data`, so a
+later run with both unchanged skips the setup. With no disc at either path it uses
+an existing `data\` as it stands; with no `data\` either, the game says to set it up with the launcher
+and exits with status 3.
 
 The PowerShell examples in this file use the variables below. Set them once,
 from the checkout root:
@@ -74,14 +72,17 @@ $root = (Get-Location).Path
 $build = "$root\port\build\windows-x64-release"
 ```
 
-To extract by hand:
+To set it up by hand, start `noktus-launcher.exe` and use its Setup page, or from PowerShell (the launcher is a
+windowed program, so its output is piped for PowerShell to wait for it):
 
 ```powershell
-& "$root/port/build/windows-x64-release/dcdata.exe" extract "path/to/Dark Cloud (PAL).iso" "$root/data"
-& "$root/port/build/windows-x64-release/dcdata.exe" pack "$root/data"
+$env:DC_DATA = "$root/data"
+& "$root/port/build/windows-x64-release/noktus-launcher.exe" --setup "path/to/Dark Cloud (PAL).iso" | Out-Host
+Remove-Item Env:DC_DATA
 ```
 
-`pack` writes `$root/data.zip`, including the normalized copies and language list. The game accepts `data.zip` beside the logical `data` path without keeping loose files installed; the archive takes priority when both are present. `run.bat` still extracts into `port\run\data` for its automatic setup.
+That writes `$root/data.zip` in place of whatever data was there, folder or archive; `--folder` after the image
+writes a `data` folder instead. The game accepts `data.zip` beside the logical `data` path without keeping loose files installed; the archive takes priority when both are present. `run.bat` keeps `port\run\data` a folder.
 
 Use only an owned PAL disc image, or a directory holding its `DATA.DAT` and
 `DATA.HD2`. Keep the image and extracted files outside git. Non-ASCII disc
@@ -125,7 +126,7 @@ Builds default to `<root>/build`, or `<root>/build-tests` for
 saves may live beside them.
 
 `acquire.ps1` downloads llvm-mingw 20260922 (Clang/lld 23.1.2, x64 UCRT), Ninja
-1.13.2, SDL3 3.4.18, an LGPL shared FFmpeg n9.0.2 build, glslang 16.6.0 and Vulkan headers 1.4.363 from their
+1.13.2, SDL3 3.4.18, glslang 16.6.0 and Vulkan headers 1.4.363 from their
 upstream release archives into `<root>/archives` and `<root>/deps`; no toolchain
 installer is run. It verifies every pinned archive against its recorded SHA-256
 before extraction. CMake also fetches nlohmann/json 3.12.0 and, with tests
@@ -135,27 +136,6 @@ scripts do not install validation layers.
 On a machine without a Vulkan loader (CI), `-VulkanLoader` also fetches
 LunarG's 1.4.363 loader. Pass it to `configure.ps1` with `-VulkanLibrary` and
 copy it beside the built executables, as the Windows job does.
-
-### Rust and FFmpeg
-
-`dcdata` links Kazarov's `kazarov_bridge` (Rust, with FFmpeg for the movies and
-texture baking), so the port graph needs both. `acquire.ps1` installs them under `<root>/deps`:
-
-- FFmpeg 9.0.2 as Kazarov's prebuilt `kz-ffmpeg` Windows DLLs, from the release named by
-  `$KazarovDeps` in `common.ps1` and verified by SHA-256. The script rejects a tree whose
-  `kz-ffmpeg.json` does not record the LGPL. `configure.ps1` passes it as
-  `-DKZ_FFMPEG_DIR`, and `build.ps1` copies its DLLs beside the executables.
-- `acquire-rust.ps1`: Rust 1.99.0 for `x86_64-pc-windows-gnullvm` (the version in
-  `tools/kazarov/rust-toolchain.toml`) from `static.rust-lang.org`, Corrosion 0.6.1, the
-  prebuilt `cxxbridge` 1.0.205 from the same Kazarov release and the locked Cargo crates, in `<root>/deps/rust`. It
-  keeps its own `CARGO_HOME` there. `-SkipRustfmt` and `-SkipClippy` leave out those tools.
-  `configure.ps1` passes the compiler, `Rust_CARGO`, the target, `INSTALLED_CXXBRIDGE` and
-  `FETCHCONTENT_SOURCE_DIR_CORROSION`, and `build.ps1` puts the toolchain on `PATH`.
-
-No system Rust or `rustup` is used. On Linux and macOS the Kazarov image provides
-both (`/opt/kazarov/ffmpeg`); on macOS outside the container run
-`tools/kazarov/scripts/build/kz-ffmpeg --out .kazarov/ffmpeg/darwin-arm64` and install Rust 1.99.0 and
-`cxxbridge-cmd` 1.0.205 yourself (`docs/MACOS.md`).
 
 ### Linking
 
@@ -193,7 +173,8 @@ Interactive controls, visible windowed presentation, audible output, the
 launcher's disc selection, gameplay save/reload and a full campaign are not qualified by
 these checks. Validation-layer cleanliness is unverified without installed
 layers. The game's data, save, input-script and screenshot paths support
-Unicode, as do `dcdata`'s arguments; optional WAV capture and
+Unicode, and so does the launcher's `--setup`, whose arguments SDL hands over as UTF-8 (untested
+with a path outside the system code page); optional WAV capture and
 memory-card leaf-name conversions retain narrow handling. Renderer
 approximations, overlay reinitialization gaps, arena headroom and aborting
 PS2 hardware stubs remain as described in `docs/PC.md`.

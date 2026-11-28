@@ -577,7 +577,7 @@ bool PortLoadBakedTexture(std::string_view document, std::string_view name, unsi
         std::vector<std::uint8_t> rgba;
         const auto                png_decode_start = trace ? BakedLoadClock::now() : BakedLoadClock::time_point{};
         bool                      png_cache_hit = false;
-        // dcdata bakes KTX2, which unpacks about six times faster than a PNG decodes; data baked before it is PNG.
+        // The setup bakes KTX2, which unpacks about six times faster than a PNG decodes; data baked before it is PNG.
         if (dcdata::ktx2::IsKtx2(png_bytes)) {
             std::uint32_t ktx2_width = 0;
             std::uint32_t ktx2_height = 0;

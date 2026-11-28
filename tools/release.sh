@@ -7,7 +7,7 @@ build=$1
 folder=$2
 
 # Named one by one, so that a build missing any of them fails here and not later.
-for name in darkcloud dcdata noktus-launcher CREDITS.md lang glyphs assets/data.zip assets/datapacks assets/gameplay; do
+for name in darkcloud noktus-launcher CREDITS.md lang glyphs assets/datapacks assets/gameplay; do
     if [ ! -e "$build/$name" ]; then
         echo "release: the build has no $name" >&2
         exit 1
@@ -19,7 +19,13 @@ for name in lang glyphs assets; do
     rm -rf "${folder:?}/$name"
     cp -r "$build/$name" "$folder/"
 done
-cp -f "$build/darkcloud" "$build/dcdata" "$build/noktus-launcher" "$build/CREDITS.md" "$folder/"
+cp -f "$build/darkcloud" "$build/noktus-launcher" "$build/CREDITS.md" "$folder/"
+# Folders made by older builds hold dcdata, which the launcher's setup replaces, and older build trees the gameplay seed it read.
+rm -f "$folder/dcdata" "$folder/assets/data.zip"
+# An empty data/ is where the launcher, started on its own, sets the data up, and where play.sh points the game.
+if [ ! -e "$folder/data" ] && [ ! -e "$folder/data.zip" ]; then
+    mkdir "$folder/data"
+fi
 # SDL3 is the one library most machines won't have. The rest come with any recent system.
 sdl=$(ldd "$build/darkcloud" 2>/dev/null | awk '/libSDL3/ { print $3; exit }' || true)
 if [ -z "$sdl" ] || [ ! -e "$sdl" ]; then

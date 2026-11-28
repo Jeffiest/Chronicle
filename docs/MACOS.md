@@ -11,10 +11,6 @@ Xcode or its command line tools, and Homebrew in `/opt/homebrew`:
 brew install llvm lld cmake ninja python glslang sdl3 nlohmann-json vulkan-headers vulkan-loader vulkan-tools molten-vk googletest
 ```
 
-The build also needs Rust 1.99.0 (`rustup toolchain install 1.99.0 --profile minimal`), `cxxbridge-cmd` 1.0.205
-(`cargo install cxxbridge-cmd --version 1.0.205 --locked`) and a static FFmpeg from
-`python3 tools/kazarov/scripts/build/kz-ffmpeg --out .kazarov/ffmpeg/darwin-arm64`.
-
 The presets use Homebrew's `llvm`; Apple's clang is not current enough for C++26.
 
 ## Building
@@ -31,14 +27,16 @@ parallel jobs.
 
 ## Game data
 
+Noktus's launcher, built beside the game, sets the data up from the disc, in its window or from a shell:
+
 ```sh
-port/build/macos-arm64-release/dcdata extract "rom/pal/Dark Cloud (PAL).iso" data
-port/build/macos-arm64-release/dcdata pack data
+DC_DATA="$PWD/data" port/build/macos-arm64-release/noktus-launcher --setup "rom/pal/Dark Cloud (PAL).iso"
 ```
 
-`pack` writes `data.zip` beside `data/`. The game accepts the archive on its own and gives it priority when both are present.
-
-Without it, the first windowed start asks for the disc image and extracts it.
+It writes `data.zip` beside `data/`, in place of whatever data was there, folder or archive; `--folder` after the
+image writes a `data/` folder instead. The game accepts the archive on its own and gives it priority when both are
+present. Started without data, the game says to run the
+launcher and exits with status 3.
 File names on the disc that are not UTF-8 are written with `%xx` escapes, since
 APFS refuses them; the game looks them up the same way.
 

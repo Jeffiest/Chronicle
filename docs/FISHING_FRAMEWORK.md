@@ -19,7 +19,7 @@ points, names and prizes, except where the port makes the bite readable and fixe
 
 Each table is one document under `gameplay/fishing/`, read like the item documents: from the
 highest-priority pack down, then the data's own, then the table as compiled. They are tracked in
-`port/gameplay/fishing/`, sealed into the gameplay seed with the item documents, and written by
+`port/gameplay/fishing/`, copied beside the game with the item documents, and written by
 `darkcloud --export-gameplay <directory>`.
 
 | Path | `kind` | Rows (key) | Table |

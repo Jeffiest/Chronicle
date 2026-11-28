@@ -52,7 +52,7 @@ bool Use(std::string_view display, bool read, const std::vector<std::uint8_t> &b
     }
 }
 
-// The data's own document, which dcdata writes from the documents tracked in port/gameplay. Only read
+// The data's own document, which the setup writes from the documents tracked in port/gameplay. Only read
 // once the data is indexed, since indexing stops the program when there is no data.
 bool UseData(const std::string &path, std::string_view kind, const std::function<void(const Json &)> &parse) {
     std::vector<std::uint8_t> bytes;

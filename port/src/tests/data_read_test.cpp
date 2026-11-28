@@ -1084,7 +1084,7 @@ TEST(DataRead, TheDataMountFindsAndReadsTheGamesFiles) {
     fs::remove_all(dir);
 }
 
-// The sound dcdata publishes plays in place of the pack's own (docs/AUDIO_FRAMEWORK.md).
+// The sound the setup publishes plays in place of the pack's own (docs/AUDIO_FRAMEWORK.md).
 TEST(DataRead, APacksPublishedSoundPlaysInPlaceOfItsOwn) {
     fs::path   dir = InstallStandardData("sound_published");
     const auto pack = MakePack({

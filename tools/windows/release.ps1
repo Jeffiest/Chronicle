@@ -1,9 +1,12 @@
 #requires -Version 7.0
-# Brings a Windows release folder up to date with a build: release.ps1 -Build <dir> -Folder <dir>. The folder can be copied to another PC as it is.
+# Brings a Windows release folder up to date with a build: release.ps1 -Build <dir> -Folder <dir> [-Version <tag>]. The folder can be copied to
+# another PC as it is. The version is the one a release is tagged with: with one, the folder gets the list of the release's files
+# (release.json) that the launcher's updates go by; without one it has none, and the launcher never updates it.
 # The data and save folders a player's runs leave in it are kept, and no game data comes from here, so a fresh folder holds nothing from a disc.
 param(
     [Parameter(Mandatory)][string]$Build,
-    [Parameter(Mandatory)][string]$Folder
+    [Parameter(Mandatory)][string]$Folder,
+    [string]$Version = ''
 )
 $ErrorActionPreference = 'Stop'
 
@@ -54,4 +57,19 @@ function Write-Launcher([string]$Name, [string[]]$Settings) {
 }
 Write-Launcher 'Play.bat' @()
 Remove-Item -LiteralPath (Join-Path $Folder 'Play HDR.bat') -ErrorAction SilentlyContinue # HDR is in Options now
+# Last, once the folder is whole: the list of the release's own files, the only ones the launcher's updates will ever replace or remove. It
+# names what came from the build, never what a player's runs left in the folder (the log, the game's icon and shortcut, the data, the
+# saves). The pipe makes PowerShell wait for the launcher, a windowed program, and keep its status.
+if ($Version) {
+    $tops = @('darkcloud.exe', 'noktus-launcher.exe', 'CREDITS.md', 'lang', 'glyphs', 'assets', 'Play.bat') + $libraries
+    if (Test-Path -LiteralPath (Join-Path $Folder 'vulkan-1.dll')) {
+        $tops += 'vulkan-1.dll'
+    }
+    & (Join-Path $Folder 'noktus-launcher.exe') --write-release-manifest $Folder $Version @tops | Out-Host
+    if ($LASTEXITCODE -ne 0) {
+        throw "release: the launcher couldn't list the release's files ($LASTEXITCODE)"
+    }
+} else {
+    Remove-Item -LiteralPath (Join-Path $Folder 'release.json') -ErrorAction SilentlyContinue
+}
 Write-Host "kazarov: release folder $Folder"

@@ -231,6 +231,16 @@ add_custom_target(dc_lang
     COMMENT "Copying the port's translated strings and text fonts")
 add_dependencies(darkcloud dc_lang)
 install(DIRECTORY lang/ DESTINATION ${CMAKE_INSTALL_BINDIR}/lang)
+
+# The title font beside the game too, for the launcher's header to name the game in (it's also built into the game), with its licence.
+add_custom_target(dc_launcher_fonts
+    COMMAND ${CMAKE_COMMAND} -E make_directory $<TARGET_FILE_DIR:darkcloud>/assets/fonts
+    COMMAND ${CMAKE_COMMAND} -E copy ${CMAKE_SOURCE_DIR}/tools/font/ChronicleTitle-Bold.ttf ${CMAKE_SOURCE_DIR}/tools/font/ChronicleTitle-OFL.txt
+            $<TARGET_FILE_DIR:darkcloud>/assets/fonts/
+    COMMENT "Copying the launcher's title font")
+add_dependencies(darkcloud dc_launcher_fonts)
+install(FILES ${CMAKE_SOURCE_DIR}/tools/font/ChronicleTitle-Bold.ttf ${CMAKE_SOURCE_DIR}/tools/font/ChronicleTitle-OFL.txt
+        DESTINATION ${CMAKE_INSTALL_BINDIR}/assets/fonts)
 install(FILES ${CMAKE_SOURCE_DIR}/tools/font/ChronicleSharp-Bold.ttf DESTINATION ${CMAKE_INSTALL_BINDIR}/lang RENAME font.ttf)
 install(FILES ${CMAKE_SOURCE_DIR}/tools/font/ChronicleSharp-Regular.ttf DESTINATION ${CMAKE_INSTALL_BINDIR}/lang RENAME font_thin.ttf)
 

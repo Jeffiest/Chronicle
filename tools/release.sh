@@ -1,10 +1,13 @@
 #!/usr/bin/env bash
-# Brings a Linux release folder up to date with a build: release.sh <build dir> <folder>.
+# Brings a Linux release folder up to date with a build: release.sh <build dir> <folder> [version], the version a release is tagged with.
+# With a version, the folder gets the list of the release's files (release.json) that the launcher's updates go by; without one it has none,
+# and the launcher never updates it.
 # The data and save folders a player's runs leave in it are kept, and no game data comes from here, so a fresh folder holds nothing from a disc.
 set -euo pipefail
 
 build=$1
 folder=$2
+version=${3:-}
 
 # Named one by one, so that a build missing any of them fails here and not later.
 for name in darkcloud noktus-launcher CREDITS.md lang glyphs assets/datapacks assets/gameplay; do
@@ -40,4 +43,12 @@ cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")"
 LD_LIBRARY_PATH=".${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" exec ./darkcloud --data data --save save "$@"
 SCRIPT
 chmod +x "$folder/play.sh"
+# Last, once the folder is whole: the list of the release's own files, the only ones the launcher's updates will ever replace or remove. It
+# names what came from the build, never what a player's runs left in the folder (a log, the game's icon and shortcut, the data, the saves).
+if [ -n "$version" ]; then
+    LD_LIBRARY_PATH="$folder${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" "$folder/noktus-launcher" --write-release-manifest "$folder" "$version" \
+        darkcloud noktus-launcher CREDITS.md lang glyphs assets "$(basename "$sdl")" play.sh
+else
+    rm -f "$folder/release.json"
+fi
 echo "kazarov: release folder $folder"

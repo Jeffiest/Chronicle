@@ -29,7 +29,8 @@ rm -f "$folder/dcdata" "$folder/assets/data.zip"
 if [ ! -e "$folder/data" ] && [ ! -e "$folder/data.zip" ]; then
     mkdir "$folder/data"
 fi
-# SDL3 is the one library most machines won't have. The rest come with any recent system.
+# SDL3 is the one library most machines won't have. The rest come with any recent system. The game and the launcher look for it in their own
+# folder (their run path is $ORIGIN), however they're started.
 sdl=$(ldd "$build/darkcloud" 2>/dev/null | awk '/libSDL3/ { print $3; exit }' || true)
 if [ -z "$sdl" ] || [ ! -e "$sdl" ]; then
     echo "release: can't find the SDL3 that $build/darkcloud uses" >&2
@@ -40,13 +41,13 @@ cp -fL "$sdl" "$folder/"
 cat > "$folder/play.sh" <<'SCRIPT'
 #!/usr/bin/env bash
 cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")"
-LD_LIBRARY_PATH=".${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" exec ./darkcloud --data data --save save "$@"
+exec ./darkcloud --data data --save save "$@"
 SCRIPT
 chmod +x "$folder/play.sh"
 # Last, once the folder is whole: the list of the release's own files, the only ones the launcher's updates will ever replace or remove. It
 # names what came from the build, never what a player's runs left in the folder (a log, the game's icon and shortcut, the data, the saves).
 if [ -n "$version" ]; then
-    LD_LIBRARY_PATH="$folder${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" "$folder/noktus-launcher" --write-release-manifest "$folder" "$version" \
+    "$folder/noktus-launcher" --write-release-manifest "$folder" "$version" \
         darkcloud noktus-launcher CREDITS.md lang glyphs assets "$(basename "$sdl")" play.sh
 else
     rm -f "$folder/release.json"

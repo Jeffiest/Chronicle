@@ -211,6 +211,10 @@ if(WIN32)
     target_link_options(darkcloud PRIVATE -municode)
     enable_language(RC)
     target_sources(darkcloud PRIVATE ${CMAKE_SOURCE_DIR}/port/icon/chronicle.rc)
+elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    # A Linux release carries SDL3 beside the game (tools/release.sh), since most systems don't have it: the game looks in its own folder,
+    # however it's started, from the launcher or by hand.
+    set_target_properties(darkcloud PROPERTIES BUILD_RPATH "\$ORIGIN" INSTALL_RPATH "\$ORIGIN")
 endif()
 
 include(GNUInstallDirs)

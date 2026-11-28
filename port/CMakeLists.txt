@@ -214,7 +214,9 @@ if(WIN32)
 elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     # A Linux release carries SDL3 beside the game (tools/release.sh), since most systems don't have it: the game looks in its own folder,
     # however it's started, from the launcher or by hand.
-    set_target_properties(darkcloud PROPERTIES BUILD_RPATH "\$ORIGIN" INSTALL_RPATH "\$ORIGIN")
+    # Linked with it as built, not CMake's build-tree run path, whose padding leaves an empty entry: the current folder, from which a planted
+    # library would load.
+    set_target_properties(darkcloud PROPERTIES BUILD_WITH_INSTALL_RPATH ON INSTALL_RPATH "\$ORIGIN")
 endif()
 
 include(GNUInstallDirs)

@@ -174,7 +174,7 @@ key is optional; these are the defaults:
     "video": {
         "present_mode": "fifo",     // fifo, mailbox or immediate (each falls back to the next safer one)
         "interpolation": true,      // false: present each tick's image once, as rendered
-        "max_fps": 0,               // display frames per second at most; 0: as the present mode allows
+        "max_fps": 0,               // display frames per second at most; 0: as the present mode allows, the display's refresh rate with V-Sync on (the screen shows "Refresh Rate")
         "width": 0,                 // window size in pixels; 0: the monitor's resolution. Both 0: fullscreen on the
         "height": 0,                //   monitor, so "aspect": "auto" takes the monitor's shape; headless: 1280x960
         "fullscreen": false,        // the whole screen, borderless at its own size; width and height stay the window's for when it's left
@@ -203,7 +203,7 @@ key is optional; these are the defaults:
         "quality_settled": true     // false from a first start's pick of the Quality preset until play has checked it (see Options)
     },
     "audio": {
-        "master_volume": 1.0,       // 0 to 1
+        "master_volume": 1.0,       // 0 to 1; 1 plays at 80% of the sound's full level (kFullVolumeGain)
         "sound": "stereo",          // mono, stereo, 5.1 or 7.1 (surround: the music spread about, sounds from their places; "surround" reads as 5.1)
         "soundtrack": "ps2",        // ps2: the game's music; custom: recordings from soundtrack/ (docs/SOUNDTRACK.md)
         "interpolation": "cubic"    // cubic (the default): crisper at the top; ps2: the SPU2's Gaussian between samples (Noktus's engine)

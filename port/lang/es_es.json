@@ -183,6 +183,7 @@
     "options.input.gyro_invert_y.choice.1": "No",
     "options.video.width.value.Desktop": "Escritorio",
     "options.video.max_fps.value.Unlimited": "Sin límite",
+    "options.video.max_fps.value.Refresh Rate": "Tasa refresco",
     "options.video.hdr.label": "HDR",
     "options.video.hdr.help": "\"HDR\"\nNecesita HDR activado\nen los ajustes de\npantalla del sistema.",
     "options.video.hdr.choice.0": "No",

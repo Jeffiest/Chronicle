@@ -349,7 +349,7 @@ void ApplyDiscord(const Config &config) {
 // Called mid-tick, from a settings screen: what cannot change inside a frame (the frame layout)
 // waits for PumpHost.
 void ApplyConfigChange(const Config &before, const Config &after) {
-    sound::Audio().SetMasterGain(after.master_volume);
+    sound::Audio().SetMasterGain(after.master_volume * kFullVolumeGain);
     sound::Audio().SetSurround(after.surround, after.seven_one);
     sound::Audio().SetInterpolation(after.cubic_interpolation);
     InputApplyConfig(after);
@@ -543,7 +543,7 @@ int Run(int argc, const char **argv) {
     gfx::RendererInit(WindowHandle(), renderer);
     GameLoadTraceCheckpoint("renderer_ready");
 
-    sound::Audio().SetMasterGain(config.master_volume);
+    sound::Audio().SetMasterGain(config.master_volume * kFullVolumeGain);
     sound::Audio().SetSurround(config.surround, config.seven_one);
     sound::Audio().SetInterpolation(config.cubic_interpolation);
     sound::Audio().StartOutput();

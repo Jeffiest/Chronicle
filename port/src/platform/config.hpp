@@ -55,6 +55,12 @@ struct ConfigGameOptions {
 };
 
 /**
+ * The gain of the Options screen's 100% volume: the sound's full level was too loud to play at (the owner, 2026-11-28), so 100% plays at 80%
+ * of it, and each lower step in proportion. audio.master_volume keeps its 0 to 1 the screen shows.
+ */
+constexpr float kFullVolumeGain = 0.8f;
+
+/**
  * Every setting config.json holds: the host's, the game's Options screen's and the port's own.
  */
 struct Config : HostSettings {

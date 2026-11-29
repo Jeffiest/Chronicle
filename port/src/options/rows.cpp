@@ -291,7 +291,11 @@ void SetMaxFps(Config &config, int choice) {
 }
 
 std::string MaxFpsText(const Config &config) {
-    return config.max_fps > 0.0 ? std::format("{}", config.max_fps) : "Unlimited";
+    if (config.max_fps > 0.0) {
+        return std::format("{}", config.max_fps);
+    }
+    // With V-Sync on, each frame waits for the display, so no limit of the game's is the display's refresh rate.
+    return config.present_mode == ConfigPresentMode::Fifo ? "Refresh Rate" : "Unlimited";
 }
 
 constexpr int kAnisotropy[] = {0, 2, 4, 8, 16};
@@ -1180,6 +1184,7 @@ std::vector<std::pair<std::string, std::string>> RowStrings() {
     }
     add("options.video.width.value.Desktop", "Desktop");
     add("options.video.max_fps.value.Unlimited", "Unlimited");
+    add("options.video.max_fps.value.Refresh Rate", "Refresh Rate");
     add("options.video.hdr_paper_white.value.Auto", "Auto");
     add("options.video.hdr_peak.value.Auto", "Auto");
     return out;

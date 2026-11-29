@@ -183,6 +183,7 @@
     "options.input.gyro_invert_y.choice.1": "Désactivé",
     "options.video.width.value.Desktop": "Bureau",
     "options.video.max_fps.value.Unlimited": "Illimitée",
+    "options.video.max_fps.value.Refresh Rate": "Fréq. écran",
     "options.video.hdr.label": "HDR",
     "options.video.hdr.help": "\"HDR\"\nNécessite le HDR activé\ndans les réglages\nd'affichage du système.",
     "options.video.hdr.choice.0": "Désactivé",

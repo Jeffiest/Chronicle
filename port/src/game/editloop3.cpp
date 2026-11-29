@@ -2282,6 +2282,10 @@ u_char EdFadedShadow(u_char alpha) {
     return static_cast<u_char>(std::lround(static_cast<float>(alpha) * g_main_light_strength));
 }
 
+void EdKeepSunShadows() {
+    render::SetSunShadows(kTownShadowDistance);
+}
+
 void EdSetLightParam(float clock, int fixed, EDIT_MAP_INFO *info, CFrameVu1 *sky) {
     int current = static_cast<int>(clock);
     int next = static_cast<int>(clock) + 1;

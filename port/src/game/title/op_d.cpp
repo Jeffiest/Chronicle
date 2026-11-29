@@ -41,6 +41,10 @@
 #include "visual.hpp"
 #include "wind.hpp"
 
+#include "render/draw2d.hpp"
+#include "render/passes.hpp"
+#include "ui/framework/widgets.hpp"
+
 namespace dc::game {
 
 void set2DSprite(sceVif1Packet *packet, CTexture *texture, const CRect<int> &src, const CRect<int> &dst, u_char alpha);
@@ -1268,6 +1272,14 @@ static void Setsumei() {
             break;
     }
 
+    // The explanation's backdrop is a picture of the whole frame, what's laid on it composed against it: kept 4:3 and to the frame whatever the
+    // Interface Size, as an event's illustration is, its sides filled from its own edges in a wide window rather than showing the field behind.
+    const render::Layer2DScope      kept_shape(render::Layer2D::Ui, render::Layer2DScope::kDiffersFromRule);
+    const render::FramePictureScope kept_to_frame;
+    if (CTexture *backdrop = TexManager.GetTexture("0519", -1); backdrop != nullptr) {
+        ui::Picture::DrawSides(backdrop->tex0, 0x41, render::draw2d::SpriteState(), ui::Rect(0, 0, 640, SCREEN_HEIGHT), ui::Rect(0, 0, 640, 448), 128,
+                               128, 128, 128);
+    }
     set2DSprite(GetVif1Packet(), TexManager.GetTexture("0519", -1), CRect<int>(0, 0, 640, SCREEN_HEIGHT), CRect<int>(0, 0, 640, 448), 128);
     set2DSprite(GetVif1Packet(), TexManager.GetTexture("0519p", -1), CRect<int>(540, 254, 88, 128), CRect<int>(89, 206, 88, 119), static_cast<u_char>(fade_a1));
     set2DSprite(GetVif1Packet(), TexManager.GetTexture("0519p", -1), CRect<int>(540, 254, 88, 128), CRect<int>(0, 206, 88, 119), static_cast<u_char>(fade_a2));

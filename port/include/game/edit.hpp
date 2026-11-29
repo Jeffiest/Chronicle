@@ -753,6 +753,8 @@ void EdSetBgmVol(float time);
  * sun or the moon as the sky draws them (EdSunAndMoonLight).
  */
 void EdSetLightParam(float clock, int fixed, EDIT_MAP_INFO *info, CFrameVu1 *sky);
+/** Keeps the town's sun casting real shadows this tick, as EdSetLightParam would, for a tick that sets no light but still draws the world. */
+void EdKeepSunShadows();
 
 /**
  * The towns' main light at an hour: the direction towards it, y up, and how much of the preset's light falls from it.

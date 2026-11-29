@@ -2442,6 +2442,12 @@ void EditMainDraw() {
     int                 focus_after_characters = 0; // the depth of field's level, asked for once the characters are drawn (0: not deferred)
 
     if (EdDrawOffFlag == 0) {
+        // Whenever the town's world is drawn, its sun casts. Paused, opening the menu (whose backdrop is this tick's picture), opening a door or
+        // turning the time, no light is set this tick (MainEditMode doesn't run) and the world is drawn in the last one: without this the game's
+        // own shadows would come back. An event that sets its own light has none.
+        if (EdEventInfo.lighting_override == 0) {
+            EdKeepSunShadows();
+        }
         if (EdPauseFlag != 0 || GameMode == ED_MODE_RETURN_MENU_WALK || GameMode == ED_MODE_RETURN_MENU_GEORAMA) {
             CTextureAnime::stop_anime = 1;
         } else {

@@ -392,6 +392,13 @@ int Screenshot(const char *path) {
 }
 
 int Run(int argc, const char **argv) {
+    // Started by the launcher or Play.bat, the game writes its log to a file, which the C runtime would buffer: line by line instead, so a
+    // crash loses nothing written before it. Windows has no line buffering, so there each write goes straight out.
+#ifdef _WIN32
+    std::setvbuf(stdout, nullptr, _IONBF, 0);
+#else
+    std::setvbuf(stdout, nullptr, _IOLBF, BUFSIZ);
+#endif
     CrashReportInstall();
     GameSetIdentity();
     const char *explicit_save = nullptr;

@@ -78,9 +78,13 @@ void Load(const std::filesystem::path &data_root, const std::filesystem::path &s
         return;
     }
     const auto directory = data.parent_path() / "datapacks";
-    const auto config = directory / "datapacks.json";
+    auto       config = directory / "datapacks.json";
     if (!std::filesystem::exists(config, error)) {
-        return;
+        // No choice of the player's yet: the packs the game turns on by itself, listed beside them.
+        if (shipped.empty() || !std::filesystem::exists(shipped / "datapacks.json", error)) {
+            return;
+        }
+        config = shipped / "datapacks.json";
     }
     try {
         packs = ReadConfig(directory, shipped, config);

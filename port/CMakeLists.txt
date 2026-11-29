@@ -257,16 +257,20 @@ add_custom_target(dc_glyphs
 add_dependencies(darkcloud dc_glyphs)
 install(DIRECTORY glyphs/ DESTINATION ${CMAKE_INSTALL_BINDIR}/glyphs)
 
-# The packs the game ships (port/datapacks/README.md): assets/datapacks beside the executable, each off
-# until a player names it in datapacks/datapacks.json. The packages carry assets/ already.
+# The packs the game ships (port/datapacks/README.md): assets/datapacks beside the executable, with the list of
+# those on until a player chooses in datapacks/datapacks.json (Quality of Life; Enhanced fishing is off). The
+# packages carry assets/ already.
 add_custom_target(dc_datapacks
     COMMAND ${CMAKE_COMMAND} -E copy_directory ${CMAKE_CURRENT_SOURCE_DIR}/datapacks/enhanced_fishing
             $<TARGET_FILE_DIR:darkcloud>/assets/datapacks/enhanced_fishing
     COMMAND ${CMAKE_COMMAND} -E copy_directory ${CMAKE_CURRENT_SOURCE_DIR}/datapacks/qol
             $<TARGET_FILE_DIR:darkcloud>/assets/datapacks/qol
+    COMMAND ${CMAKE_COMMAND} -E copy ${CMAKE_CURRENT_SOURCE_DIR}/datapacks/datapacks.json
+            $<TARGET_FILE_DIR:darkcloud>/assets/datapacks/datapacks.json
     COMMENT "Copying the packs the game ships")
 add_dependencies(darkcloud dc_datapacks)
 install(DIRECTORY datapacks/enhanced_fishing datapacks/qol DESTINATION ${CMAKE_INSTALL_BINDIR}/assets/datapacks)
+install(FILES datapacks/datapacks.json DESTINATION ${CMAKE_INSTALL_BINDIR}/assets/datapacks)
 
 # The gameplay documents (docs/ITEM_FRAMEWORK.md): assets/gameplay beside the executable, which the launcher's setup puts in the data, where
 # the game reads them and packs override them.

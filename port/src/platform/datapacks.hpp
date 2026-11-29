@@ -21,7 +21,8 @@ std::filesystem::path ShippedDirectory();
 
 /**
  * Loads datapacks/datapacks.json beside data_root, a listed pack from that datapacks/ or else from
- * shipped. A bad configuration disables every pack and a listed pack found in neither is skipped, each
+ * shipped. Until a player writes one, shipped's own datapacks.json says which packs are on: the game's
+ * defaults. A bad configuration disables every pack and a listed pack found in neither is skipped, each
  * with a diagnostic.
  */
 void Load(const std::filesystem::path &data_root, const std::filesystem::path &shipped = ShippedDirectory());

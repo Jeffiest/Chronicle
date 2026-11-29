@@ -2,7 +2,7 @@
 
 Small changes to how the game plays, each off unless a datapack turns it on, so without one the game
 plays as retail. The game ships them as the Quality of Life pack (`port/datapacks/qol/`,
-`port/datapacks/README.md`).
+`port/datapacks/README.md`), which is on until a player's own list of packs leaves it out.
 
 ## The changes
 

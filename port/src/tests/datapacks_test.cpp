@@ -84,8 +84,34 @@ TEST_F(Datapacks, AListedPackComesFromTheGamesOwnWhenThePlayerHasNone) {
 
 TEST_F(Datapacks, WithoutAConfigurationNoPackServes) {
     Write("unlisted", "Chara/Hero.dat", "unlisted");
-    datapacks::Load(data);
+    datapacks::Load(data, {});
     EXPECT_TRUE(datapacks::Find("Chara/Hero.dat").empty());
+}
+
+TEST_F(Datapacks, TheGamesOwnListTurnsPacksOnUntilThePlayerChooses) {
+    const fs::path shipped = directory / "shipped";
+    for (const char *pack : {"qol", "fishing"}) {
+        fs::create_directories(shipped / pack / "gameplay");
+        std::ofstream(shipped / pack / "gameplay/rules.json", std::ios::binary) << pack;
+    }
+    std::ofstream(shipped / "datapacks.json") << R"({"schema_version":1,"load_order":["qol"]})";
+
+    // No list of the player's: the game's own turns qol on, and fishing stays off.
+    datapacks::Load(data, shipped);
+    EXPECT_EQ(Texts("gameplay/rules.json"), (std::vector<std::string>{"qol"}));
+
+    // A player's copy of a pack on by default is the one loaded, as for any listed pack.
+    Write("qol", "gameplay/rules.json", "player's qol");
+    datapacks::Load(data, shipped);
+    EXPECT_EQ(Texts("gameplay/rules.json"), (std::vector<std::string>{"player's qol"}));
+
+    // Once the player has a list, it alone counts: an empty one turns every pack off.
+    Config(R"({"schema_version":1,"load_order":[]})");
+    datapacks::Load(data, shipped);
+    EXPECT_TRUE(datapacks::Find("gameplay/rules.json").empty());
+    Config(R"({"schema_version":1,"load_order":["fishing"]})");
+    datapacks::Load(data, shipped);
+    EXPECT_EQ(Texts("gameplay/rules.json"), (std::vector<std::string>{"fishing"}));
 }
 
 TEST_F(Datapacks, LaterPacksWinAndReorderingChangesTheWinner) {

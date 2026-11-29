@@ -11,10 +11,10 @@ data folder (docs/ITEM_FRAMEWORK.md, "Datapacks"); until a player writes one, th
 quest (docs/FISHING_FRAMEWORK.md, "Enhanced fishing").
 
 To turn it on with the Flatpak, whose data folder is
-`~/.var/app/org.themoonpeople.Chronicle/data/chronicle/data`, write:
+`~/.var/app/io.github.sirfancybacon.noktus-nimbus/data/chronicle/data`, write:
 
 ```sh
-packs=~/.var/app/org.themoonpeople.Chronicle/data/chronicle/datapacks
+packs=~/.var/app/io.github.sirfancybacon.noktus-nimbus/data/chronicle/datapacks
 mkdir -p "$packs"
 echo '{ "schema_version": 1, "load_order": ["enhanced_fishing"] }' > "$packs/datapacks.json"
 ```

@@ -2039,7 +2039,7 @@ game looks for and does not find behave as on the disc: `LoadFile2` returns
 `cmake --install port/build/pc --prefix <dir>` installs `darkcloud` and `noktus-launcher`
 to `<dir>/bin`, with `lang`, `glyphs` and `assets` beside them; an installed copy finds its data and saves under
 `$XDG_DATA_HOME/chronicle` (above). The Linux release is a Flatpak,
-`org.themoonpeople.Chronicle`, built from `port/flatpak/` by
+`io.github.sirfancybacon.noktus-nimbus`, built from `port/flatpak/` by
 `.github/workflows/pc.yml`; `docs/FLATPAK.md` covers building,
 installing, the first start and where the data and saves live.
 

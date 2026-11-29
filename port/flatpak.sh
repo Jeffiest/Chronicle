@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Build the PC port as a Flatpak (docs/FLATPAK.md) from the working tree, on
 # the host: flatpak-builder brings its own sandbox, so the dev container is
-# not involved. The result is chronicle.flatpak in the repository root, with a copy in release/flatpak.
+# not involved. The result is noktus-nimbus.flatpak in the repository root, with a copy in release/flatpak.
 #
-#   port/flatpak.sh              build chronicle.flatpak
+#   port/flatpak.sh              build noktus-nimbus.flatpak
 #   INSTALL=1 port/flatpak.sh    also install it for this user
 #   CLEAN=1 port/flatpak.sh      throw flatpak-builder's cache away first, so
 #                                every module is built again
@@ -15,9 +15,9 @@ set -euo pipefail
 
 cd "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
-APP_ID=org.themoonpeople.Chronicle
+APP_ID=io.github.sirfancybacon.noktus-nimbus
 MANIFEST=port/flatpak/$APP_ID.yml
-BUNDLE=chronicle.flatpak
+BUNDLE=noktus-nimbus.flatpak
 
 usage() {
     echo "Usage: port/flatpak.sh"
@@ -46,7 +46,8 @@ flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/fl
 
 flatpak-builder --user --force-clean --install-deps-from=flathub \
     --repo=repo build-dir "$MANIFEST"
-flatpak build-bundle repo "$BUNDLE" "$APP_ID"
+# Where its runtime comes from, so a player installing the bundle gets the runtime with it.
+flatpak build-bundle --runtime-repo=https://dl.flathub.org/repo/flathub.flatpakrepo repo "$BUNDLE" "$APP_ID"
 mkdir -p release/flatpak
 cp -f "$BUNDLE" release/flatpak/
 echo "Built release/flatpak/$BUNDLE"

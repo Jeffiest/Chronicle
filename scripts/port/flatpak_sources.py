@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Check that the Flatpak manifest stages every file Kazarov's CMake downloads for the PC build.
 
-    flatpak_sources.py [--kazarov tools/kazarov] [--manifest port/flatpak/org.themoonpeople.Chronicle.yml]
+    flatpak_sources.py [--kazarov tools/kazarov] [--manifest port/flatpak/io.github.sirfancybacon.noktus-nimbus.yml]
                        [--cmake port/CMakeLists.txt] [--includers port/CMakeLists.txt]
 
 flatpak-builder downloads a module's sources before it enters the build sandbox, and the sandbox has
@@ -127,7 +127,7 @@ def file_entry(vendor, directory):
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--kazarov", default="tools/kazarov")
-    parser.add_argument("--manifest", default="port/flatpak/org.themoonpeople.Chronicle.yml")
+    parser.add_argument("--manifest", default="port/flatpak/io.github.sirfancybacon.noktus-nimbus.yml")
     parser.add_argument("--cmake", default="port/CMakeLists.txt")
     parser.add_argument("--includers", nargs="+", default=["port/CMakeLists.txt"])
     parser.add_argument("--own", nargs="+", default=["cmake/ChronicleFormats.cmake"],

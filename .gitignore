@@ -68,6 +68,7 @@ AGENTS.md
 /build-dir/
 /repo/
 /chronicle.flatpak
+/noktus-nimbus.flatpak
 
 # MacOS
 .DS_Store

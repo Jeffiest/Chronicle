@@ -1,6 +1,6 @@
 # The PC port (docs/PC.md) as a Flatpak. docs/FLATPAK.md has the commands to build, install and run
 # it and to put the game's data where it looks.
-id: org.themoonpeople.Chronicle
+id: io.github.sirfancybacon.noktus-nimbus
 runtime: org.freedesktop.Platform
 runtime-version: '26.08'
 sdk: org.freedesktop.Sdk
@@ -18,6 +18,8 @@ finish-args:
   - --socket=pulseaudio
   # hidraw, for the 2026 Steam Controller.
   - --device=all
+  # Upstream Chronicle's own Flatpak's saves, read only, which the launcher offers to copy.
+  - --filesystem=~/.var/app/org.themoonpeople.Chronicle/data/chronicle/save:ro
   # Discord Rich Presence.
   - --filesystem=xdg-run/discord-ipc-0
   - --filesystem=xdg-run/app/com.discordapp.Discord:create
@@ -87,6 +89,7 @@ modules:
           - ps2/asm
           - .private
           - chronicle.flatpak
+          - noktus-nimbus.flatpak
           - release
       # chronicle-source-end
       # flatpak-builder downloads these before entering its network-restricted build sandbox. They are

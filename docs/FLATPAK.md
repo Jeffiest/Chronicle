@@ -1,27 +1,27 @@
 # Flatpak
 
 The Linux release of the PC port (`docs/PC.md`) is a Flatpak,
-`org.themoonpeople.Chronicle`. It holds `darkcloud` and Noktus's launcher, `noktus-launcher`, on the
+`io.github.sirfancybacon.noktus-nimbus`. It holds `darkcloud` and Noktus's launcher, `noktus-launcher`, on the
 freedesktop 26.08 runtime, whose SDL3 and Vulkan loader it uses. No game data is in it: the launcher sets it up from
 your own PAL disc.
 
 ## Installing the bundle
 
-CI (`.github/workflows/pc.yml`) uploads `chronicle.flatpak` with every
+CI (`.github/workflows/pc.yml`) uploads `noktus-nimbus.flatpak` with every
 build. The runtime comes from Flathub:
 
 ```sh
 flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
-flatpak install --user chronicle.flatpak
-flatpak run org.themoonpeople.Chronicle
+flatpak install --user noktus-nimbus.flatpak
+flatpak run io.github.sirfancybacon.noktus-nimbus
 ```
 
-It also appears in the desktop's application list as Chronicle.
+It also appears in the desktop's application list as Noktus Nimbus.
 
 ## The first start
 
 The game is set up once from the player's own disc by the launcher, which the
-Flatpak lists as **Chronicle Launcher** beside the game. Started with no game
+Flatpak lists as **Noktus Nimbus Launcher** beside the game. Started with no game
 data, or data an older version set up, the game says so in a message and
 offers to open the launcher, then exits with status 3.
 
@@ -41,7 +41,7 @@ The launcher does the same without a window. It needs read access to the folder
 holding the image, granted for that one command:
 
 ```sh
-flatpak run --filesystem="$HOME/Games:ro" --command=noktus-launcher org.themoonpeople.Chronicle \
+flatpak run --filesystem="$HOME/Games:ro" --command=noktus-launcher io.github.sirfancybacon.noktus-nimbus \
     --setup "$HOME/Games/Dark Cloud (PAL).iso"
 ```
 
@@ -49,17 +49,17 @@ flatpak run --filesystem="$HOME/Games:ro" --command=noktus-launcher org.themoonp
 
 ## Where things live
 
-Inside the sandbox `XDG_DATA_HOME` is `~/.var/app/org.themoonpeople.Chronicle/data`,
+Inside the sandbox `XDG_DATA_HOME` is `~/.var/app/io.github.sirfancybacon.noktus-nimbus/data`,
 so:
 
 | | |
 |---|---|
-| game data | `~/.var/app/org.themoonpeople.Chronicle/data/chronicle/data.zip` (or `data/`, unpacked) |
-| saves, `config.json` | `~/.var/app/org.themoonpeople.Chronicle/data/chronicle/save` |
+| game data | `~/.var/app/io.github.sirfancybacon.noktus-nimbus/data/chronicle/data.zip` (or `data/`, unpacked) |
+| saves, `config.json` | `~/.var/app/io.github.sirfancybacon.noktus-nimbus/data/chronicle/save` |
 
 `config.json` is described in `docs/PC.md`. `flatpak uninstall --delete-data
-org.themoonpeople.Chronicle` removes both. The usual options still apply:
-`flatpak run org.themoonpeople.Chronicle --width 1920 --height 1080`.
+io.github.sirfancybacon.noktus-nimbus` removes both. The usual options still apply:
+`flatpak run io.github.sirfancybacon.noktus-nimbus --width 1920 --height 1080`.
 
 ## Controls
 
@@ -86,7 +86,7 @@ through the file-chooser portal, which every Flatpak may call without a
 port/flatpak.sh
 ```
 
-builds `chronicle.flatpak` in the repository root from the working tree, with
+builds `noktus-nimbus.flatpak` in the repository root from the working tree, with
 a copy in `release/flatpak/`, installing the runtime, the SDK and the llvm22 extension from Flathub when
 they are missing. `INSTALL=1` also installs the bundle for this user;
 `CLEAN=1` discards flatpak-builder's cache first. By hand, leaving out that copy, the same is:
@@ -95,17 +95,17 @@ they are missing. `INSTALL=1` also installs the bundle for this user;
 flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
 flatpak install --user flathub org.freedesktop.Platform//26.08 org.freedesktop.Sdk//26.08 \
     org.freedesktop.Sdk.Extension.llvm22//26.08
-flatpak-builder --repo=repo build-dir port/flatpak/org.themoonpeople.Chronicle.yml
-flatpak build-bundle repo chronicle.flatpak org.themoonpeople.Chronicle
+flatpak-builder --repo=repo build-dir port/flatpak/io.github.sirfancybacon.noktus-nimbus.yml
+flatpak build-bundle repo noktus-nimbus.flatpak io.github.sirfancybacon.noktus-nimbus
 ```
 
 (`flatpak-builder --install-deps-from=flathub ...` installs the three for
 you.) Run from the repository root; `build-dir/`, `repo/`, `.flatpak-builder/`
-and `chronicle.flatpak` are ignored by git. `flatpak-builder --user --install
-build-dir port/flatpak/org.themoonpeople.Chronicle.yml` installs the build
+and `noktus-nimbus.flatpak` are ignored by git. `flatpak-builder --user --install
+build-dir port/flatpak/io.github.sirfancybacon.noktus-nimbus.yml` installs the build
 directly instead of through a bundle.
 
-The manifest (`port/flatpak/org.themoonpeople.Chronicle.yml`) builds only the
+The manifest (`port/flatpak/io.github.sirfancybacon.noktus-nimbus.yml`) builds only the
 port; SDL3 and the Vulkan headers come from the SDK, and nlohmann/json's header
 from its release archive, for the build alone:
 
